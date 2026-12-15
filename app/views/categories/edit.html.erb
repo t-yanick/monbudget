@@ -1,0 +1,41 @@
+<% content_for :title, "Modifier la catégorie" %>
+<%= page_header "Catégorie", back: categories_path %>
+
+<section class="card">
+  <%= form_with model: @category do |f| %>
+    <%= render "shared/errors", record: @category %>
+    <div class="field">
+      <%= f.label :name, "Nom" %>
+      <%= f.text_field :name, class: field_class(@category, :name), required: true %>
+      <%= field_error(@category, :name) %>
+    </div>
+    <div class="field">
+      <%= f.label :icon, "Icône" %>
+      <%= f.select :icon, (Category::ICONS | [@category.icon]), {}, class: "input", style: "font-size:20px" %>
+    </div>
+    <p class="hint">Type : <%= @category.kind_label %></p>
+    <%= f.submit "Renommer", class: "btn" %>
+  <% end %>
+</section>
+
+<div class="section-title"><h2>Supprimer</h2></div>
+<section class="card">
+  <% if @operations_count.positive? || @category.recurring_operations.exists? %>
+    <%# RG6 : réaffecter avant de supprimer %>
+    <p style="margin-top:0">Cette catégorie contient <strong><%= pluralize(@operations_count, "opération") %></strong>. Choisissez où les déplacer avant de la supprimer.</p>
+    <% if @targets.any? %>
+      <%= form_with url: category_path(@category), method: :delete, data: { confirm: "Déplacer les opérations puis supprimer « #{@category.name} » ?" } do |f| %>
+        <div class="field">
+          <%= f.label :target_id, "Nouvelle catégorie" %>
+          <%= f.select :target_id, @targets.map { |c| [c.label, c.id] }, {}, class: "input" %>
+        </div>
+        <%= f.submit "Réaffecter et supprimer", class: "btn outline-danger" %>
+      <% end %>
+    <% else %>
+      <p class="hint">Créez d'abord une autre catégorie du même type.</p>
+    <% end %>
+  <% else %>
+    <%= button_to "Supprimer cette catégorie", category_path(@category), method: :delete, class: "btn outline-danger",
+                  form: { data: { confirm: "Supprimer la catégorie « #{@category.name} » ?" } } %>
+  <% end %>
+</section>

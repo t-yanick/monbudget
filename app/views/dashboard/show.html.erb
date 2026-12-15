@@ -1,0 +1,63 @@
+<% content_for :title, "Accueil" %>
+<header class="topbar">
+  <%= link_to dashboard_path, class: "logo-link", aria: { label: "Accueil" } do %><%= logo_mark(size: 36) %>MonBudget<% end %>
+  <h1>Bonjour <%= current_user.first_name %> !</h1>
+  <%= link_to notifications_path, class: "icon-btn", aria: { label: "Alertes (#{@unread} non lues)" } do %>🔔<% if @unread.positive? %><span class="dot"></span><% end %><% end %>
+  <%= link_to current_user.initial, profile_path, class: "avatar", aria: { label: "Mon profil" } %>
+</header>
+
+<%# EF6 : solde en temps réel + totaux du mois %>
+<section class="balance" aria-live="polite">
+  <button type="button" class="eye" data-toggle-balance aria-label="Masquer ou afficher le solde">👁</button>
+  <div class="label">Mon solde</div>
+  <div class="value <%= 'negative' if @balance.negative? %>" style="<%= 'color:#ffb3ae' if @balance.negative? %>"><%= fcfa(@balance) %></div>
+  <div class="sub">Revenus − dépenses, toutes périodes</div>
+</section>
+
+<div class="duo">
+  <div class="mini">
+    <div class="label">Revenus <small>(<%= l(Date.current, format: "%B") %>)</small></div>
+    <div class="value positive"><%= fcfa(@month[:income], sign: true) %></div>
+  </div>
+  <div class="mini">
+    <div class="label">Dépenses <small>(<%= l(Date.current, format: "%B") %>)</small></div>
+    <div class="value negative"><%= fcfa(-@month[:expense]) %></div>
+  </div>
+</div>
+
+<% if @top_categories.any? %>
+  <div class="section-title"><h2>Où part l'argent ce mois-ci</h2><%= link_to "Détails", stats_path %></div>
+  <div class="card">
+    <% @top_categories.each do |(name, icon), total| %>
+      <% pct = @month[:expense].zero? ? 0 : (total * 100.0 / @month[:expense]).round %>
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-top:6px">
+        <span><%= icon %> <%= name %></span><strong><%= fcfa(total) %></strong>
+      </div>
+      <div class="bar"><span style="width:<%= pct %>%"></span></div>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @goal %>
+  <div class="section-title"><h2>Mon épargne</h2><%= link_to "Gérer", savings_goals_path %></div>
+  <%= link_to savings_goals_path, class: "card", style: "display:block" do %>
+    <div style="display:flex;justify-content:space-between"><strong>🎯 <%= @goal.name %></strong><span class="badge"><%= @goal.percent %> %</span></div>
+    <div class="bar"><span style="width:<%= @goal.percent %>%"></span></div>
+    <small style="color:var(--muted)"><%= fcfa(@goal.saved_amount) %> sur <%= fcfa(@goal.target_amount) %><% if @goal.target_date %> · d'ici le <%= l(@goal.target_date, format: :long) %><% end %></small>
+  <% end %>
+<% end %>
+
+<div class="section-title"><h2>Transactions récentes</h2></div>
+<% if @recent.any? %>
+  <div class="tx-list"><%= render partial: "shared/operation", collection: @recent, as: :operation %></div>
+  <%= link_to "Voir toutes les transactions", operations_path, class: "btn", style: "margin-top:14px" %>
+<% else %>
+  <div class="card empty">
+    <span class="big">👋</span>
+    Aucune opération pour le moment.<br>Commencez par votre revenu ou votre première dépense.
+    <div class="btn-row" style="justify-content:center;margin-top:14px">
+      <%= link_to "+ Revenu", new_operation_path(kind: "income"), class: "btn small mint" %>
+      <%= link_to "− Dépense", new_operation_path(kind: "expense"), class: "btn small" %>
+    </div>
+  </div>
+<% end %>

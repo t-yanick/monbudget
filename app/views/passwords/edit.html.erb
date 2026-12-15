@@ -1,0 +1,20 @@
+<% content_for :title, "Nouveau mot de passe" %>
+<main class="auth">
+  <div class="brand"><%= logo_mark(size: 70) %><h1>Nouveau mot de passe</h1><p><%= @user.name %></p></div>
+  <% if @error %><div class="flash alert"><%= @error %></div><% end %>
+  <%= form_with url: password_path(params[:token]), method: :patch do |f| %>
+    <div class="field">
+      <%= f.label :password, "Nouveau mot de passe" %>
+      <div class="password-wrap">
+        <%= f.password_field :password, class: "input", required: true, autocomplete: "new-password" %>
+        <button type="button" class="toggle-pass" aria-label="Afficher le mot de passe">👁</button>
+      </div>
+      <p class="hint">8 caractères minimum, avec lettres et chiffres.</p>
+    </div>
+    <div class="field">
+      <%= f.label :password_confirmation, "Confirmer" %>
+      <%= f.password_field :password_confirmation, class: "input", required: true, autocomplete: "new-password" %>
+    </div>
+    <%= f.submit "Enregistrer", class: "btn" %>
+  <% end %>
+</main>

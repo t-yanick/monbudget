@@ -1,0 +1,5 @@
+<% content_for :title, "Modifier le portefeuille" %>
+<%= page_header "Portefeuille", back: wallets_path %>
+<div class="card"><%= render "form", wallet: @wallet %></div>
+<%= button_to "Supprimer ce portefeuille", wallet_path(@wallet), method: :delete, class: "btn outline-danger",
+              form: { data: { confirm: "Supprimer le portefeuille « #{@wallet.name} » ?" }, style: "margin-top:14px" } %>

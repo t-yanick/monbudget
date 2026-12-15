@@ -1,0 +1,5 @@
+<% content_for :title, "Modifier le budget" %>
+<%= page_header "Modifier le budget", back: budgets_path %>
+<div class="card"><%= render "form", budget: @budget %></div>
+<%= button_to "Supprimer ce budget", budget_path(@budget), method: :delete, class: "btn outline-danger",
+              form: { data: { confirm: "Supprimer le budget « #{@budget.category.name} » ?" }, style: "margin-top:14px" } %>

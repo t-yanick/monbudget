@@ -1,0 +1,13 @@
+<% content_for :title, "Déverrouiller" %>
+<main class="auth">
+  <div class="brand"><%= logo_mark(size: 70) %><h1>Bon retour <%= current_user.first_name %></h1><p>Saisissez votre code PIN.</p></div>
+  <%= render "shared/flash" %>
+  <%= form_with url: lock_path, method: :patch do |f| %>
+    <div class="field">
+      <%= f.label :pin, "Code PIN", class: "sr-only" %>
+      <%= f.password_field :pin, class: "input pin-input", required: true, inputmode: "numeric", pattern: "\\d{4}", maxlength: 4, autofocus: true, autocomplete: "off" %>
+    </div>
+    <%= f.submit "Déverrouiller", class: "btn" %>
+  <% end %>
+  <%= button_to "Se déconnecter", logout_path, method: :delete, class: "btn ghost", form: { style: "margin-top:10px" } %>
+</main>

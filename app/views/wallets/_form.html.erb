@@ -1,0 +1,13 @@
+<%= form_with model: wallet do |f| %>
+  <%= render "shared/errors", record: wallet %>
+  <div class="field">
+    <%= f.label :name, "Nom" %>
+    <%= f.text_field :name, class: field_class(wallet, :name), required: true, placeholder: "Ex. Orange Money, UBA, Tontine" %>
+    <%= field_error(wallet, :name) %>
+  </div>
+  <div class="field">
+    <%= f.label :kind, "Type" %>
+    <%= f.select :kind, Wallet::KINDS.invert, {}, class: "input" %>
+  </div>
+  <%= f.submit "Enregistrer", class: "btn" %>
+<% end %>

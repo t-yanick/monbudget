@@ -1,0 +1,21 @@
+<% content_for :title, "Opérations récurrentes" %>
+<%= page_header "Récurrentes", back: profile_path %>
+<p class="hint" style="margin:-8px 0 14px">Loyer, abonnement, salaire… MonBudget les ajoute automatiquement à la date prévue.</p>
+
+<% if @recurrings.any? %>
+  <div class="tx-list">
+    <% @recurrings.each do |r| %>
+      <%= link_to edit_recurring_operation_path(r), class: "tx", style: ("opacity:.55" unless r.active?) do %>
+        <span class="tx-icon"><%= r.category.icon %></span>
+        <span class="tx-main">
+          <strong><%= r.title %></strong>
+          <small><%= r.frequency_label %> · prochaine le <%= l(r.next_on, format: :long) %><%= " · en pause" unless r.active? %></small>
+        </span>
+        <span class="tx-amount <%= r.kind == 'income' ? 'positive' : 'negative' %>"><%= fcfa(r.kind == "income" ? r.amount : -r.amount, sign: true) %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card empty"><span class="big">🔁</span>Aucune opération programmée.</div>
+<% end %>
+<%= link_to "+ Programmer une opération", new_recurring_operation_path, class: "btn", style: "margin-top:16px" %>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <%= render "layouts/head" %>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <%= link_to dashboard_path, class: "logo-link", aria: { label: "Retour à l'application" } do %><%= logo_mark(size: 36) %>MonBudget<% end %>
+      <h1>Administration</h1>
+    </header>
+    <nav class="admin-tabs">
+      <%= link_to "Comptes", admin_users_path, class: ("active" if controller_name == "users") %>
+      <%= link_to "Catégories par défaut", admin_categories_path, class: ("active" if controller_name == "categories") %>
+      <%= link_to "← Mon espace", dashboard_path %>
+    </nav>
+    <%= render "shared/flash" %>
+    <%= yield %>
+  </div>
+</body>
+</html>

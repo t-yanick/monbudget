@@ -1,0 +1,7 @@
+<% content_for :title, "Assistance — mot de passe" %>
+<section class="card">
+  <h2 style="font-size:18px">Réinitialisation pour <%= @user.name %></h2>
+  <p>Transmettez ce lien à l'utilisateur (valable 30 minutes). Il pourra choisir un nouveau mot de passe.</p>
+  <input class="input" readonly value="<%= @link %>" onclick="this.select()" aria-label="Lien de réinitialisation">
+  <%= link_to "← Retour aux comptes", admin_users_path, class: "btn light", style: "margin-top:12px" %>
+</section>

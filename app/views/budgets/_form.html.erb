@@ -1,0 +1,24 @@
+<%= form_with model: budget do |f| %>
+  <%= render "shared/errors", record: budget %>
+  <% if budget.new_record? %>
+    <div class="field">
+      <%= f.label :category_id, "Catégorie de dépense" %>
+      <% if @categories.any? %>
+        <%= f.select :category_id, @categories.map { |c| [c.label, c.id] }, { prompt: "Choisir une catégorie" }, class: field_class(budget, :category), required: true %>
+      <% else %>
+        <p class="hint">Toutes vos catégories ont déjà un budget. <%= link_to "Créer une catégorie", categories_path %></p>
+      <% end %>
+      <%= field_error(budget, :category) %><%= field_error(budget, :category_id) %>
+    </div>
+  <% else %>
+    <p class="label-strong"><%= budget.category.label %></p>
+  <% end %>
+  <div class="field">
+    <%= f.label :limit_amount, "Plafond mensuel (FCFA)" %>
+    <%= f.text_field :limit_amount, value: (budget.limit_amount ? number_with_delimiter(budget.limit_amount, delimiter: " ") : nil),
+                     class: field_class(budget, :limit_amount), inputmode: "numeric", required: true, placeholder: "Ex. 60 000", data: { money: true } %>
+    <%= field_error(budget, :limit_amount) %>
+    <p class="hint">Une alerte s'affiche à 80 %, puis à 100 % du plafond (une seule fois par seuil et par mois).</p>
+  </div>
+  <%= f.submit "Enregistrer", class: "btn" %>
+<% end %>

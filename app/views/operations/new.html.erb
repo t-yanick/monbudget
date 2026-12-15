@@ -1,0 +1,4 @@
+<% content_for :title, "Nouvelle opération" %>
+<%= page_header "Nouvelle opération" %>
+<%= render "form", operation: @operation %>
+<p class="hint" style="text-align:center;margin-top:12px"><%= link_to "🔁 Programmer une opération récurrente", new_recurring_operation_path %></p>

@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <%= render "layouts/head" %>
+</head>
+<body <%= "data-clear-cache" if controller_name.in?(%w[sessions registrations]) %>>
+  <%= yield %>
+</body>
+</html>

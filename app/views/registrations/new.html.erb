@@ -1,0 +1,39 @@
+<% content_for :title, "Inscription" %>
+<main class="auth">
+  <%= render "sessions/brand", active: :signup %>
+  <%= render "shared/errors", record: @user %>
+
+  <%= form_with model: @user, url: signup_path, method: :post do |f| %>
+    <div class="field">
+      <%= f.label :name, "Nom complet" %>
+      <%= f.text_field :name, class: field_class(@user, :name), required: true, autocomplete: "name", placeholder: "Ex. Awa Ngono" %>
+      <%= field_error(@user, :name) %>
+    </div>
+    <div class="field">
+      <%= f.label :email, "Email" %>
+      <%= f.email_field :email, class: field_class(@user, :email), autocomplete: "email", placeholder: "exemple@email.com" %>
+      <%= field_error(@user, :email) %>
+    </div>
+    <div class="field">
+      <%= f.label :phone, "ou numéro de téléphone" %>
+      <%= f.telephone_field :phone, class: field_class(@user, :phone), autocomplete: "tel", placeholder: "6XXXXXXXX" %>
+      <%= field_error(@user, :phone) %>
+      <p class="hint">Renseignez l'email, le téléphone, ou les deux. L'email permet de récupérer le mot de passe.</p>
+    </div>
+    <div class="field">
+      <%= f.label :password, "Mot de passe" %>
+      <div class="password-wrap">
+        <%= f.password_field :password, class: field_class(@user, :password), required: true, autocomplete: "new-password" %>
+        <button type="button" class="toggle-pass" aria-label="Afficher le mot de passe">👁</button>
+      </div>
+      <% if @user.errors[:password].any? %><%= field_error(@user, :password) %><% else %><p class="hint">8 caractères minimum, avec lettres et chiffres.</p><% end %>
+    </div>
+    <div class="field">
+      <%= f.label :password_confirmation, "Confirmer le mot de passe" %>
+      <%= f.password_field :password_confirmation, class: field_class(@user, :password_confirmation), required: true, autocomplete: "new-password" %>
+      <%= field_error(@user, :password_confirmation) %>
+    </div>
+    <%= f.submit "Créer mon compte", class: "btn" %>
+  <% end %>
+  <p class="auth-note" style="margin-top:16px">Vos données sont sauvegardées en ligne et accessibles depuis un autre appareil.</p>
+</main>

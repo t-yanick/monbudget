@@ -1,0 +1,25 @@
+<%= form_with model: goal do |f| %>
+  <%= render "shared/errors", record: goal %>
+  <div class="field">
+    <%= f.label :name, "Nom de l'objectif" %>
+    <%= f.text_field :name, class: field_class(goal, :name), required: true, placeholder: "Ex. Rentrée scolaire, moto, fonds d'urgence" %>
+    <%= field_error(goal, :name) %>
+  </div>
+  <div class="field">
+    <%= f.label :target_amount, "Montant cible (FCFA)" %>
+    <%= f.text_field :target_amount, value: (goal.target_amount ? number_with_delimiter(goal.target_amount, delimiter: " ") : nil),
+                     class: field_class(goal, :target_amount), inputmode: "numeric", required: true, placeholder: "100 000", data: { money: true } %>
+    <%= field_error(goal, :target_amount) %>
+  </div>
+  <div class="field">
+    <%= f.label :saved_amount, "Déjà épargné (FCFA)" %>
+    <%= f.text_field :saved_amount, value: number_with_delimiter(goal.saved_amount.to_i, delimiter: " "),
+                     class: field_class(goal, :saved_amount), inputmode: "numeric", data: { money: true } %>
+    <%= field_error(goal, :saved_amount) %>
+  </div>
+  <div class="field">
+    <%= f.label :target_date, "Date cible" %>
+    <%= f.date_field :target_date, class: "input" %>
+  </div>
+  <%= f.submit "Enregistrer", class: "btn" %>
+<% end %>

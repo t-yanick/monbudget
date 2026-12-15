@@ -1,0 +1,5 @@
+<% content_for :title, "Modifier la programmation" %>
+<%= page_header "Modifier", back: recurring_operations_path %>
+<div class="card"><%= render "form", recurring: @recurring %></div>
+<%= button_to "Supprimer la programmation", recurring_operation_path(@recurring), method: :delete, class: "btn outline-danger",
+              form: { data: { confirm: "Arrêter et supprimer cette programmation ? Les opérations déjà créées sont conservées." }, style: "margin-top:14px" } %>

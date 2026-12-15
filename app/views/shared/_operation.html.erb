@@ -1,0 +1,8 @@
+<%= link_to operation_path(operation), class: "tx" do %>
+  <span class="tx-icon" aria-hidden="true"><%= operation.category&.icon %></span>
+  <span class="tx-main">
+    <strong><%= operation.title %></strong>
+    <small><%= operation.category&.name %><% if local_assigns[:show_date] != false %> · <%= l(operation.occurred_on, format: :short) %><% end %><% if operation.wallet %> · <%= operation.wallet.name %><% end %></small>
+  </span>
+  <span class="tx-amount <%= amount_class(operation.signed_amount) %>"><%= fcfa(operation.signed_amount, sign: true) %><% if operation.recurring_operation_id %><small>🔁 récurrente</small><% end %></span>
+<% end %>

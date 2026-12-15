@@ -1,0 +1,13 @@
+<% content_for :title, "Exporter" %>
+<%= page_header "Exporter l'historique", back: operations_path %>
+<section class="card">
+  <%= form_with url: export_csv_path, method: :get, id: "export-form" do |f| %>
+    <div class="duo" style="margin-top:0">
+      <div class="field"><%= f.label :from, "Du" %><%= f.date_field :from, value: @from, class: "input", required: true %></div>
+      <div class="field"><%= f.label :to, "Au" %><%= f.date_field :to, value: @to, class: "input", required: true %></div>
+    </div>
+    <%= f.submit "⤓ Télécharger en CSV (Excel)", class: "btn" %>
+    <button type="submit" class="btn light" formaction="<%= export_print_path %>" formtarget="_blank">🖨 Version PDF / impression</button>
+  <% end %>
+  <p class="hint">Pour le PDF : la page s'ouvre, puis choisissez « Enregistrer en PDF » dans la fenêtre d'impression du téléphone ou de l'ordinateur.</p>
+</section>

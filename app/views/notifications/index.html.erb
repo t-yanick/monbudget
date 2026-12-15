@@ -1,0 +1,14 @@
+<% content_for :title, "Alertes" %>
+<%= page_header "Alertes", back: dashboard_path %>
+<% if @notifications.any? %>
+  <div class="stack">
+    <% @notifications.each do |n| %>
+      <div class="card" style="<%= 'border-left:4px solid var(--amber)' if n.read_at.nil? %>">
+        <div><%= n.message %></div>
+        <small style="color:var(--muted)"><%= l(n.created_at, format: :short) %><%= " · nouveau" if n.read_at.nil? %></small>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card empty"><span class="big">🔔</span>Aucune alerte. Créez des budgets pour être prévenu à 80 % et 100 %.</div>
+<% end %>

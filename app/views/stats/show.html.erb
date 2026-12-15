@@ -1,0 +1,91 @@
+<% content_for :title, "Statistiques" %>
+<%= page_header "Mes statistiques" do %>
+  <%= link_to "⤓", export_path, class: "icon-btn", aria: { label: "Exporter" }, title: "Exporter" %>
+<% end %>
+
+<div class="segmented" style="background:#fff;box-shadow:var(--shadow)">
+  <% StatsController::PERIODS.each do |key, label| %>
+    <%= link_to label, stats_path(period: key), class: ("active" if key == @period) %>
+  <% end %>
+</div>
+
+<div class="trio" style="margin-top:14px">
+  <div class="mini"><div class="label">Revenus</div><div class="value positive"><%= fcfa(@income, sign: true) %></div></div>
+  <div class="mini"><div class="label">Dépenses</div><div class="value negative"><%= fcfa(-@expense) %></div></div>
+  <div class="mini"><div class="label">Épargne</div><div class="value <%= 'negative' if @saving.negative? %>"><%= fcfa(@saving, sign: true) %></div></div>
+</div>
+
+<div class="section-title"><h2>Répartition des dépenses</h2></div>
+<section class="card">
+  <% if @breakdown.any? %>
+    <div class="donut-wrap">
+      <div class="donut" style="background: <%= @donut %>" role="img" aria-label="Répartition des dépenses par catégorie"></div>
+      <ul class="legend">
+        <% @breakdown.first(7).each do |r| %>
+          <li><i style="background:<%= r[:color] %>"></i><span><%= r[:name] %></span></li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <p class="empty" style="padding:8px">Aucune dépense sur cette période.</p>
+  <% end %>
+</section>
+
+<div class="section-title"><h2>Revenus et dépenses</h2><small style="color:var(--muted)">6 derniers mois</small></div>
+<section class="card">
+  <div class="bars">
+    <% @months.each do |m| %>
+      <div class="col" title="<%= m[:label] %> : +<%= m[:income] %> / -<%= m[:expense] %>">
+        <div class="pair">
+          <i class="in" style="height:<%= (m[:income] * 100.0 / @bar_max).round %>%"></i>
+          <i class="out" style="height:<%= (m[:expense] * 100.0 / @bar_max).round %>%"></i>
+        </div>
+        <small><%= m[:label].delete(".") %></small>
+      </div>
+    <% end %>
+  </div>
+  <div class="bar-legend"><span><i class="in" style="background:var(--navy)"></i>Revenus</span><span><i style="background:var(--mint)"></i>Dépenses</span></div>
+</section>
+
+<%# EF8 : total par catégorie, trié %>
+<div class="section-title"><h2>Catégories principales</h2></div>
+<% if @breakdown.any? %>
+  <div class="tx-list">
+    <% @breakdown.each do |r| %>
+      <%= link_to operations_path(category_id: r[:id], period: (@period == "year" ? "year" : "month")), class: "tx" do %>
+        <span class="tx-icon"><%= r[:icon] %></span>
+        <span class="tx-main"><strong><%= r[:name] %></strong><small><%= fcfa(r[:total]) %></small></span>
+        <span class="ring" style="--p:<%= r[:percent] %>;--c:<%= r[:color] %>" data-label="<%= r[:percent].round %>%"></span>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card empty">Ajoutez des dépenses pour voir vos catégories principales.</div>
+<% end %>
+
+<%# EF16 : comparaison avec le mois précédent %>
+<div class="section-title"><h2>Ce mois vs mois dernier</h2></div>
+<section class="card">
+  <% if @comparison.any? %>
+    <table class="table">
+      <thead><tr><th>Catégorie</th><th class="num"><%= l(Date.current << 1, format: "%b") %></th><th class="num"><%= l(Date.current, format: "%b") %></th><th class="num">Écart</th></tr></thead>
+      <tbody>
+        <% @comparison.each do |r| %>
+          <tr>
+            <td><%= r[:category]&.icon %> <%= r[:category]&.name %></td>
+            <td class="num"><%= number_with_delimiter(r[:before], delimiter: " ") %></td>
+            <td class="num"><%= number_with_delimiter(r[:now], delimiter: " ") %></td>
+            <td class="num <%= r[:diff].positive? ? 'negative' : 'positive' %>">
+              <%= r[:diff].positive? ? "▲" : (r[:diff].negative? ? "▼" : "=") %>
+              <%= r[:percent] ? "#{r[:percent].abs} %" : "nouveau" %>
+            </td>
+          </tr>
+        <% end %>
+        <tr><th>Total</th><th class="num"><%= number_with_delimiter(@compare_before, delimiter: " ") %></th><th class="num"><%= number_with_delimiter(@compare_now, delimiter: " ") %></th><th></th></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-left:0">Montants en FCFA. ▲ = vous dépensez plus que le mois dernier.</p>
+  <% else %>
+    <p class="empty" style="padding:8px">Pas encore assez de données.</p>
+  <% end %>
+</section>

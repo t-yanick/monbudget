@@ -1,0 +1,111 @@
+fr:
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      short: "%d %b"
+      long: "%d %B %Y"
+      month: "%B %Y"
+    day_names: [dimanche, lundi, mardi, mercredi, jeudi, vendredi, samedi]
+    abbr_day_names: [dim, lun, mar, mer, jeu, ven, sam]
+    month_names: [~, janvier, février, mars, avril, mai, juin, juillet, août, septembre, octobre, novembre, décembre]
+    abbr_month_names: [~, janv., févr., mars, avr., mai, juin, juil., août, sept., oct., nov., déc.]
+    order: [day, month, year]
+  time:
+    formats:
+      default: "%d %B %Y %H:%M"
+      short: "%d %b %H:%M"
+      long: "%A %d %B %Y %H:%M"
+      hour: "%H:%M"
+    am: am
+    pm: pm
+  number:
+    format:
+      separator: ","
+      delimiter: " "
+      precision: 0
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "est obligatoire"
+      present: "doit être vide"
+      taken: "est déjà utilisé"
+      invalid: "n'est pas valide"
+      inclusion: "n'est pas dans la liste"
+      exclusion: "n'est pas disponible"
+      confirmation: "ne correspond pas"
+      accepted: "doit être accepté"
+      empty: "ne peut pas être vide"
+      required: "est obligatoire"
+      too_long: "est trop long (%{count} caractères maximum)"
+      too_short: "est trop court (%{count} caractères minimum)"
+      wrong_length: "doit faire %{count} caractères"
+      not_a_number: "doit être un nombre"
+      not_an_integer: "doit être un nombre entier"
+      greater_than: "doit être supérieur à %{count}"
+      greater_than_or_equal_to: "doit être supérieur ou égal à %{count}"
+      less_than: "doit être inférieur à %{count}"
+      less_than_or_equal_to: "doit être inférieur ou égal à %{count}"
+      equal_to: "doit être égal à %{count}"
+      other_than: "doit être différent de %{count}"
+      restrict_dependent_destroy:
+        has_one: "ne peut pas être supprimé car un élément dépendant existe"
+        has_many: "ne peut pas être supprimé car des éléments dépendants existent"
+  activerecord:
+    models:
+      user: Utilisateur
+      operation: Opération
+      category: Catégorie
+      budget: Budget
+      wallet: Portefeuille
+      savings_goal: Objectif d'épargne
+      recurring_operation: Opération récurrente
+      transfer: Transfert
+    attributes:
+      user:
+        name: Nom
+        email: Email
+        phone: Téléphone
+        password: Mot de passe
+        password_confirmation: Confirmation
+        pin: Code PIN
+      operation:
+        amount: Montant
+        category: Catégorie
+        occurred_on: Date
+        note: Description
+        kind: Type
+        wallet: Moyen de paiement
+      category:
+        name: Nom
+        kind: Type
+        icon: Icône
+      budget:
+        limit_amount: Plafond
+        category: Catégorie
+      wallet:
+        name: Nom
+        kind: Type
+      savings_goal:
+        name: Nom
+        target_amount: Montant cible
+        saved_amount: Montant épargné
+        target_date: Date cible
+      recurring_operation:
+        amount: Montant
+        category: Catégorie
+        next_on: Prochaine date
+        frequency: Fréquence
+        note: Description
+      transfer:
+        amount: Montant
+        from_wallet: Portefeuille de départ
+        to_wallet: Portefeuille d'arrivée
+        occurred_on: Date
+  helpers:
+    select:
+      prompt: "Choisir"
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " et "
+      last_word_connector: " et "

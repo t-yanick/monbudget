@@ -1,0 +1,13 @@
+<% content_for :title, "Mot de passe oublié" %>
+<main class="auth">
+  <div class="brand"><%= logo_mark(size: 70) %><h1>Mot de passe oublié</h1><p>Recevez un lien pour en choisir un nouveau.</p></div>
+  <%= render "shared/flash" %>
+  <%= form_with url: passwords_path, method: :post do |f| %>
+    <div class="field">
+      <%= f.label :identifier, "Email du compte" %>
+      <%= f.text_field :identifier, class: "input", required: true, autocapitalize: "off", placeholder: "exemple@email.com" %>
+    </div>
+    <%= f.submit "Envoyer le lien", class: "btn" %>
+  <% end %>
+  <p class="auth-note" style="margin-top:16px"><%= link_to "← Retour à la connexion", login_path %></p>
+</main>

@@ -1,0 +1,25 @@
+<% content_for :title, "Connexion" %>
+<main class="auth">
+  <%= render "sessions/brand", active: :login %>
+  <%= render "shared/flash" %>
+
+  <%= form_with url: login_path, method: :post do |f| %>
+    <div class="field">
+      <%= f.label :identifier, "Email ou téléphone" %>
+      <%= f.text_field :identifier, value: @identifier, class: "input", required: true, autocomplete: "username",
+                       autocapitalize: "off", placeholder: "exemple@email.com ou 6XXXXXXXX" %>
+    </div>
+    <div class="field">
+      <%= f.label :password, "Mot de passe" %>
+      <div class="password-wrap">
+        <%= f.password_field :password, class: "input", required: true, autocomplete: "current-password" %>
+        <button type="button" class="toggle-pass" aria-label="Afficher le mot de passe">👁</button>
+      </div>
+    </div>
+    <p class="forgot"><%= link_to "Mot de passe oublié ?", new_password_path %></p>
+    <%= f.submit "Se connecter", class: "btn" %>
+  <% end %>
+
+  <p class="divider">Nouveau sur MonBudget ?</p>
+  <%= link_to "Créer un compte gratuitement", signup_path, class: "btn light" %>
+</main>

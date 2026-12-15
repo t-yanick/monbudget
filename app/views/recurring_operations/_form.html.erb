@@ -1,0 +1,41 @@
+<%= form_with model: recurring do |f| %>
+  <%= render "shared/errors", record: recurring %>
+  <div class="field">
+    <%= f.label :kind, "Type" %>
+    <%= f.select :kind, Operation::KINDS.invert, {}, class: "input" %>
+  </div>
+  <div class="field">
+    <%= f.label :amount, "Montant (FCFA)" %>
+    <%= f.text_field :amount, value: (recurring.amount ? number_with_delimiter(recurring.amount, delimiter: " ") : nil),
+                     class: field_class(recurring, :amount), inputmode: "numeric", required: true, data: { money: true } %>
+    <%= field_error(recurring, :amount) %>
+  </div>
+  <div class="field">
+    <%= f.label :category_id, "Catégorie" %>
+    <%= f.grouped_collection_select :category_id,
+          [["Dépenses", @categories.select(&:expense?)], ["Revenus", @categories.select(&:income?)]],
+          :last, :first, :id, :label, { prompt: "Choisir" }, class: field_class(recurring, :category), required: true %>
+    <%= field_error(recurring, :category) %>
+  </div>
+  <div class="field">
+    <%= f.label :note, "Description" %>
+    <%= f.text_field :note, class: "input", placeholder: "Ex. Loyer, Canal+, salaire" %>
+  </div>
+  <div class="duo" style="margin-top:0">
+    <div class="field">
+      <%= f.label :frequency, "Fréquence" %>
+      <%= f.select :frequency, RecurringOperation::FREQUENCIES.invert, {}, class: "input" %>
+    </div>
+    <div class="field">
+      <%= f.label :next_on, "Prochaine date" %>
+      <%= f.date_field :next_on, class: field_class(recurring, :next_on), required: true %>
+      <%= field_error(recurring, :next_on) %>
+    </div>
+  </div>
+  <div class="field">
+    <%= f.label :wallet_id, "Moyen de paiement" %>
+    <%= f.select :wallet_id, @wallets.map { |w| [w.label, w.id] }, { include_blank: "Non précisé" }, class: "input" %>
+  </div>
+  <div class="field"><label class="check"><%= f.check_box :active %> Active</label></div>
+  <%= f.submit "Enregistrer", class: "btn" %>
+<% end %>

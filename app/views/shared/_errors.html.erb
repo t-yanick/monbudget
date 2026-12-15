@@ -1,0 +1,5 @@
+<% if record.errors.any? %>
+  <div class="flash alert" role="alert">
+    <% if record.errors.count == 1 %><%= record.errors.full_messages.first %><% else %>Corrigez les champs signalés (<%= record.errors.count %>).<% end %>
+  </div>
+<% end %>

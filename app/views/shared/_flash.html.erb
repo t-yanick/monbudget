@@ -1,0 +1,6 @@
+<% if notice.present? %><div class="flash notice" role="status"><%= notice %></div><% end %>
+<% if alert.present? %><div class="flash alert" role="alert"><%= alert %></div><% end %>
+<% Array(flash[:alerts]).each do |msg| %><div class="flash warn" role="alert">🔔 <%= msg %></div><% end %>
+<% if flash[:dev_link].present? %>
+  <div class="flash warn">Mode développement — lien de réinitialisation : <a href="<%= flash[:dev_link] %>" style="text-decoration:underline">ouvrir</a></div>
+<% end %>

@@ -1,0 +1,50 @@
+<% content_for :title, "Mon profil" %>
+<%= page_header "Mon profil", back: dashboard_path %>
+
+<section class="card" style="display:flex;gap:14px;align-items:center">
+  <span class="avatar" style="width:56px;height:56px;font-size:22px"><%= current_user.initial %></span>
+  <div style="flex:1;min-width:0">
+    <strong style="font-size:18px"><%= @user.name %></strong><br>
+    <small style="color:var(--muted)"><%= [@user.email, @user.phone].compact.join(" · ") %></small>
+  </div>
+  <%= link_to "Modifier", edit_profile_path, class: "badge muted" %>
+</section>
+
+<div class="section-title"><h2>Mes outils</h2></div>
+<nav class="menu">
+  <%= link_to categories_path do %>🏷️ <span>Mes catégories</span><span class="chev">›</span><% end %>
+  <%= link_to wallets_path do %>👛 <span>Portefeuilles et transferts</span><span class="chev">›</span><% end %>
+  <%= link_to recurring_operations_path do %>🔁 <span>Opérations récurrentes</span><span class="chev">›</span><% end %>
+  <%= link_to savings_goals_path do %>🎯 <span>Objectifs d'épargne</span><span class="chev">›</span><% end %>
+  <%= link_to notifications_path do %>🔔 <span>Alertes de budget</span><span class="chev">›</span><% end %>
+  <%= link_to export_path do %>⤓ <span>Exporter (CSV / PDF)</span><span class="chev">›</span><% end %>
+  <% if current_user.admin? %><%= link_to admin_root_path do %>🛠️ <span>Administration</span><span class="chev">›</span><% end %><% end %>
+</nav>
+
+<div class="section-title"><h2>Sécurité</h2></div>
+<details class="card">
+  <summary>🔑 Changer le mot de passe</summary>
+  <%= form_with url: password_profile_path, method: :patch do |f| %>
+    <div class="field"><%= f.label :current_password, "Mot de passe actuel" %><%= f.password_field :current_password, class: "input", required: true, autocomplete: "current-password" %></div>
+    <div class="field"><%= f.label :password, "Nouveau mot de passe" %><%= f.password_field :password, class: "input", required: true, autocomplete: "new-password" %><p class="hint">8 caractères minimum, avec lettres et chiffres.</p></div>
+    <div class="field"><%= f.label :password_confirmation, "Confirmer" %><%= f.password_field :password_confirmation, class: "input", required: true, autocomplete: "new-password" %></div>
+    <%= f.submit "Modifier", class: "btn" %>
+  <% end %>
+</details>
+
+<details class="card">
+  <summary>🔒 Code PIN <%= current_user.pin? ? "(activé)" : "(désactivé)" %></summary>
+  <p class="hint" style="margin:0 0 10px">Demandé à la réouverture de l'application après <%= ApplicationController::LOCK_AFTER.in_minutes.to_i %> minutes d'inactivité.</p>
+  <%= form_with url: pin_profile_path, method: :patch do |f| %>
+    <div class="duo" style="margin-top:0">
+      <div class="field"><%= f.label :pin, "Code à 4 chiffres" %><%= f.password_field :pin, class: "input pin-input", inputmode: "numeric", pattern: "\\d{4}", maxlength: 4, required: true, autocomplete: "off" %></div>
+      <div class="field"><%= f.label :pin_confirmation, "Confirmer" %><%= f.password_field :pin_confirmation, class: "input pin-input", inputmode: "numeric", pattern: "\\d{4}", maxlength: 4, required: true, autocomplete: "off" %></div>
+    </div>
+    <%= f.submit(current_user.pin? ? "Changer le code PIN" : "Activer le code PIN", class: "btn") %>
+  <% end %>
+  <% if current_user.pin? %>
+    <%= button_to "Désactiver le code PIN", remove_pin_profile_path, method: :delete, class: "btn ghost", form: { style: "margin-top:8px" } %>
+  <% end %>
+</details>
+
+<%= button_to "Se déconnecter", logout_path, method: :delete, class: "btn outline-danger", form: { style: "margin-top:18px", data: { confirm: "Voulez-vous vous déconnecter ?" } } %>

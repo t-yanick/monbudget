@@ -1,0 +1,63 @@
+<% content_for :title, "Mes transactions" %>
+<%= page_header "Mes transactions" do %>
+  <%= link_to "⤓", export_path, class: "icon-btn", aria: { label: "Exporter" }, title: "Exporter" %>
+<% end %>
+
+<div class="duo" style="margin-top:0">
+  <div class="mini"><div class="label">Revenus</div><div class="value"><%= fcfa(@income_total, sign: true) %></div></div>
+  <div class="mini"><div class="label">Dépenses</div><div class="value"><%= fcfa(-@expense_total) %></div></div>
+</div>
+
+<%= form_with url: operations_path, method: :get, id: "filters", class: "stack", style: "margin-top:14px" do |f| %>
+  <%= hidden_field_tag :kind, @kind %>
+  <div class="field" style="margin:0">
+    <%= label_tag :q, "Rechercher", class: "sr-only" %>
+    <%= search_field_tag :q, params[:q], class: "input", placeholder: "🔍 Rechercher une opération" %>
+  </div>
+
+  <div class="segmented" role="tablist">
+    <%= link_to "Tout", operations_path(request.query_parameters.merge("kind" => nil)), class: ("active" if @kind.nil?) %>
+    <%= link_to "Revenus", operations_path(request.query_parameters.merge("kind" => "income")), class: ("active" if @kind == "income") %>
+    <%= link_to "Dépenses", operations_path(request.query_parameters.merge("kind" => "expense")), class: ("active" if @kind == "expense") %>
+  </div>
+
+  <div style="display:flex;gap:8px;align-items:center">
+    <%= select_tag :period, options_for_select(ApplicationController::PERIODS.invert, @period), class: "pill", onchange: "this.form.requestSubmit()", aria: { label: "Période" } %>
+    <span style="color:var(--muted);font-size:13px"><%= @count %> opération(s)</span>
+  </div>
+
+  <details class="card" <%= "open" if @filters_open %>>
+    <summary>⚙️ Plus de filtres</summary>
+    <div class="duo" style="margin-top:0">
+      <div class="field"><%= label_tag :from, "Du" %><%= date_field_tag :from, (@period == "custom" ? @range.begin : params[:from]), class: "input" %></div>
+      <div class="field"><%= label_tag :to, "Au" %><%= date_field_tag :to, (@period == "custom" ? @range.end : params[:to]), class: "input" %></div>
+    </div>
+    <p class="hint" style="margin-top:-4px">Ces dates s'appliquent avec la période « Personnalisée ».</p>
+    <div class="field">
+      <%= label_tag :category_id, "Catégorie" %>
+      <%= select_tag :category_id, options_for_select(@categories.map { |c| ["#{c.icon} #{c.name} (#{c.kind_label.downcase})", c.id] }, params[:category_id]), include_blank: "Toutes", class: "input" %>
+    </div>
+    <div class="field">
+      <%= label_tag :wallet_id, "Moyen de paiement" %>
+      <%= select_tag :wallet_id, options_for_select(@wallets.map { |w| [w.label, w.id] }, params[:wallet_id]), include_blank: "Tous", class: "input" %>
+    </div>
+    <div class="duo" style="margin-top:0">
+      <div class="field"><%= label_tag :min, "Montant min" %><%= text_field_tag :min, params[:min], class: "input", inputmode: "numeric", data: { money: true } %></div>
+      <div class="field"><%= label_tag :max, "Montant max" %><%= text_field_tag :max, params[:max], class: "input", inputmode: "numeric", data: { money: true } %></div>
+    </div>
+    <div class="btn-row">
+      <%= submit_tag "Appliquer", class: "btn small", name: nil %>
+      <%= link_to "Réinitialiser", operations_path, class: "btn small light" %>
+    </div>
+  </details>
+<% end %>
+
+<% if @grouped.any? %>
+  <% @grouped.each do |date, ops| %>
+    <h3 class="day-label"><%= day_label(date) %></h3>
+    <div class="tx-list"><%= render partial: "shared/operation", collection: ops, as: :operation, locals: { show_date: false } %></div>
+  <% end %>
+  <% if @count > @operations.size %><p class="hint" style="text-align:center">Seules les 300 opérations les plus récentes sont affichées : affinez les filtres.</p><% end %>
+<% else %>
+  <div class="card empty" style="margin-top:16px"><span class="big">🔍</span>Aucune opération ne correspond à ces critères.</div>
+<% end %>

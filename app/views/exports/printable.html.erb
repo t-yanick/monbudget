@@ -1,0 +1,28 @@
+<% content_for :title, "MonBudget — relevé du #{l(@from)} au #{l(@to)}" %>
+<main class="print-page">
+  <div style="display:flex;align-items:center;gap:10px"><%= logo_mark(size: 40) %><h1>MonBudget — relevé des opérations</h1></div>
+  <p><strong><%= current_user.name %></strong> · du <%= l(@from, format: :long) %> au <%= l(@to, format: :long) %></p>
+  <div class="print-actions">
+    <button class="btn small" onclick="window.print()">🖨 Imprimer / Enregistrer en PDF</button>
+    <%= link_to "← Retour", export_path, class: "btn small light" %>
+  </div>
+  <table class="table">
+    <thead><tr><th>Date</th><th>Type</th><th>Catégorie</th><th>Description</th><th>Paiement</th><th class="num">Montant (FCFA)</th></tr></thead>
+    <tbody>
+      <% @operations.each do |op| %>
+        <tr>
+          <td><%= l(op.occurred_on) %></td><td><%= op.kind_label %></td><td><%= op.category&.name %></td>
+          <td><%= op.note %></td><td><%= op.wallet&.name %></td>
+          <td class="num <%= amount_class(op.signed_amount) %>"><%= number_with_delimiter(op.signed_amount, delimiter: " ") %></td>
+        </tr>
+      <% end %>
+      <% if @operations.empty? %><tr><td colspan="6">Aucune opération sur cette période.</td></tr><% end %>
+    </tbody>
+    <tfoot>
+      <tr><th colspan="5">Total revenus</th><th class="num"><%= fcfa(@income) %></th></tr>
+      <tr><th colspan="5">Total dépenses</th><th class="num"><%= fcfa(@expense) %></th></tr>
+      <tr><th colspan="5">Solde de la période</th><th class="num"><%= fcfa(@income - @expense, sign: true) %></th></tr>
+    </tfoot>
+  </table>
+  <p class="hint" style="margin-left:0">Édité le <%= l(Time.current, format: :default) %>.</p>
+</main>

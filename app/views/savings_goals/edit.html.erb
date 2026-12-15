@@ -1,0 +1,5 @@
+<% content_for :title, "Modifier l'objectif" %>
+<%= page_header "Modifier l'objectif", back: savings_goals_path %>
+<div class="card"><%= render "form", goal: @goal %></div>
+<%= button_to "Supprimer cet objectif", savings_goal_path(@goal), method: :delete, class: "btn outline-danger",
+              form: { data: { confirm: "Supprimer l'objectif « #{@goal.name} » ?" }, style: "margin-top:14px" } %>

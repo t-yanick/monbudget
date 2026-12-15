@@ -1,0 +1,5 @@
+<% content_for :title, "Modifier une catégorie par défaut" %>
+<section class="card"><%= render "admin/categories/form", category: @category %></section>
+<%= button_to "Supprimer", admin_category_path(@category), method: :delete, class: "btn outline-danger",
+              form: { data: { confirm: "Retirer « #{@category.name} » de la liste par défaut ?" }, style: "margin-top:12px" } %>
+<%= link_to "← Retour", admin_categories_path, class: "btn ghost" %>

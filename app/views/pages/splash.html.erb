@@ -1,0 +1,8 @@
+<% content_for :title, "Bienvenue" %>
+<meta http-equiv="refresh" content="1;url=<%= @next %>">
+<main class="splash">
+  <%= logo_mark(size: 120, dark: true) %>
+  <h1>MonBudget</h1>
+  <p>Votre gestionnaire personnel.</p>
+  <noscript><p><%= link_to "Continuer →", @next %></p></noscript>
+</main>

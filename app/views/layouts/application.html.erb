@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <%= render "layouts/head" %>
+</head>
+<body data-logged-in <%= "data-refresh-after-sync" if controller_name == "dashboard" || (controller_name == "operations" && action_name == "index") %>>
+  <div class="app">
+    <div class="offline-banner">📴 Hors ligne : vous pouvez saisir des opérations, elles seront synchronisées au retour du réseau.</div>
+    <div class="offline-banner" data-pending-count></div>
+    <%= render "shared/flash" %>
+    <%= yield %>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <%= nav_item "Accueil", dashboard_path, "⌂", "dashboard" %>
+    <%= nav_item "Transactions", operations_path, "⇄", (controller_name == "operations" && action_name != "new" ? "operations" : "x") %>
+    <%= link_to new_operation_path, class: "nav-item nav-add", aria: { label: "Ajouter une opération" } do %>
+      <span class="ico" aria-hidden="true">+</span><span>Ajouter</span>
+    <% end %>
+    <%= nav_item "Statistiques", stats_path, "📊", "stats" %>
+    <%= nav_item "Budget", budgets_path, "👛", "budgets" %>
+  </nav>
+</body>
+</html>

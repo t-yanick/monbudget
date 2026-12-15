@@ -1,0 +1,50 @@
+<% content_for :title, "Portefeuilles" %>
+<%= page_header "Portefeuilles", back: profile_path %>
+
+<div class="stack">
+  <% @wallets.each do |w| %>
+    <%= link_to edit_wallet_path(w), class: "tx" do %>
+      <span class="tx-icon"><%= w.icon %></span>
+      <span class="tx-main"><strong><%= w.name %></strong><small><%= w.kind_label %></small></span>
+      <% bal = w.balance %>
+      <span class="tx-amount <%= amount_class(bal) %>"><%= fcfa(bal) %></span>
+    <% end %>
+  <% end %>
+  <% unassigned = @unassigned.fetch("income", 0) - @unassigned.fetch("expense", 0) %>
+  <% if @unassigned.any? %>
+    <div class="tx"><span class="tx-icon">❔</span><span class="tx-main"><strong>Non précisé</strong><small>Opérations sans moyen de paiement</small></span><span class="tx-amount <%= amount_class(unassigned) %>"><%= fcfa(unassigned) %></span></div>
+  <% end %>
+</div>
+<%= link_to "+ Ajouter un portefeuille", new_wallet_path, class: "btn light", style: "margin-top:12px" %>
+
+<div class="section-title"><h2>Transfert entre portefeuilles</h2></div>
+<section class="card">
+  <%= form_with model: @transfer do |f| %>
+    <div class="duo" style="margin-top:0">
+      <div class="field"><%= f.label :from_wallet_id, "De" %><%= f.select :from_wallet_id, @wallets.map { |w| [w.label, w.id] }, {}, class: "input" %></div>
+      <div class="field"><%= f.label :to_wallet_id, "Vers" %><%= f.select :to_wallet_id, @wallets.map { |w| [w.label, w.id] }, { selected: @wallets.second&.id }, class: "input" %></div>
+    </div>
+    <div class="duo" style="margin-top:0">
+      <div class="field"><%= f.label :amount, "Montant (FCFA)" %><%= f.text_field :amount, class: "input", inputmode: "numeric", required: true, data: { money: true } %></div>
+      <div class="field"><%= f.label :occurred_on, "Date" %><%= f.date_field :occurred_on, class: "input", max: Date.current, required: true %></div>
+    </div>
+    <div class="field"><%= f.label :note, "Note" %><%= f.text_field :note, class: "input", placeholder: "Ex. Retrait Orange Money" %></div>
+    <%= f.submit "Transférer", class: "btn" %>
+    <p class="hint">Un transfert ne change pas votre solde total, seulement la répartition.</p>
+  <% end %>
+</section>
+
+<% if @transfers.any? %>
+  <div class="section-title"><h2>Derniers transferts</h2></div>
+  <div class="tx-list">
+    <% @transfers.each do |t| %>
+      <div class="tx">
+        <span class="tx-icon">⇄</span>
+        <span class="tx-main"><strong><%= t.from_wallet.name %> → <%= t.to_wallet.name %></strong><small><%= l(t.occurred_on, format: :long) %><%= " · #{t.note}" if t.note.present? %></small></span>
+        <span class="tx-amount"><%= fcfa(t.amount) %>
+          <%= button_to "Annuler", transfer_path(t), method: :delete, class: "link-btn", form: { data: { confirm: "Supprimer ce transfert ?" } } %>
+        </span>
+      </div>
+    <% end %>
+  </div>
+<% end %>

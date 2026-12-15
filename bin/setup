@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+require "fileutils"
+
+APP_ROOT = File.expand_path("..", __dir__)
+
+def system!(*args)
+  system(*args, exception: true)
+end
+
+FileUtils.chdir APP_ROOT do
+  puts "== Installation des gems =="
+  system("bundle check") || system!("bundle install")
+
+  puts "\n== Préparation de la base de données =="
+  system! "bin/rails db:prepare"
+  system! "bin/rails db:seed"
+
+  puts "\n== Nettoyage des logs et fichiers temporaires =="
+  system! "bin/rails log:clear tmp:clear"
+
+  puts "\n== Terminé. Lancez : bin/rails server =="
+end

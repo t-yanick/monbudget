@@ -1,0 +1,9 @@
+<header class="topbar">
+  <% if back %>
+    <%= link_to "←", back, class: "back", aria: { label: "Retour" } %>
+  <% else %>
+    <%= link_to dashboard_path, class: "logo-link", aria: { label: "Accueil" } do %><%= logo_mark(size: 36) %>MonBudget<% end %>
+  <% end %>
+  <h1><%= title %></h1>
+  <%= actions %>
+</header>

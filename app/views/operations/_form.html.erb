@@ -1,0 +1,56 @@
+<%# EF2 / EF3 : saisie rapide d'une dépense ou d'un revenu (ENF7 : montant, catégorie, enregistrer) %>
+<%= form_with model: operation, class: "op-form", data: (operation.new_record? ? { offline_queue: true } : {}) do |f| %>
+  <%= render "shared/errors", record: operation %>
+
+  <div class="segmented" role="radiogroup" aria-label="Type d'opération">
+    <label><%= f.radio_button :kind, "income", id: "kind_income" %>Revenu</label>
+    <label><%= f.radio_button :kind, "expense", id: "kind_expense" %>Dépense</label>
+  </div>
+
+  <div class="amount-box <%= 'has-error' if operation.errors[:amount].any? %>">
+    <%= f.label :amount, "Montant en FCFA", class: "sr-only" %>
+    <%= f.text_field :amount, value: (operation.amount.to_i.positive? ? number_with_delimiter(operation.amount, delimiter: " ") : nil),
+                     placeholder: "0", inputmode: "numeric", autocomplete: "off", required: true, autofocus: operation.new_record?,
+                     data: { money: true } %>
+    <span>FCFA</span>
+  </div>
+  <%= field_error(operation, :amount) %>
+
+  <span class="label-strong">Catégorie</span>
+  <% selected = operation.category_id %>
+  <div class="cat-grid grid-expense <%= 'has-error' if operation.errors[:category].any? %>" role="radiogroup" aria-label="Catégorie de dépense">
+    <% @expense_categories.each do |c| %>
+      <label>
+        <%= radio_button_tag "operation[expense_category_id]", c.id, selected == c.id, id: "exp_cat_#{c.id}" %>
+        <span class="ico" aria-hidden="true"><%= c.icon %></span><%= c.name %>
+      </label>
+    <% end %>
+    <%= link_to categories_path(kind: "expense"), style: "display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px" do %><span class="ico" style="width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;border:1.5px dashed #b8c6d2">＋</span>Gérer<% end %>
+  </div>
+  <div class="cat-grid grid-income <%= 'has-error' if operation.errors[:category].any? %>" role="radiogroup" aria-label="Source du revenu">
+    <% @income_categories.each do |c| %>
+      <label>
+        <%= radio_button_tag "operation[income_category_id]", c.id, selected == c.id, id: "inc_cat_#{c.id}" %>
+        <span class="ico" aria-hidden="true"><%= c.icon %></span><%= c.name %>
+      </label>
+    <% end %>
+    <%= link_to categories_path(kind: "income"), style: "display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px" do %><span class="ico" style="width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;border:1.5px dashed #b8c6d2">＋</span>Gérer<% end %>
+  </div>
+  <%= field_error(operation, :category) %>
+
+  <div class="form-card">
+    <%= f.label :note, "Description" %>
+    <%= f.text_field :note, class: "input", placeholder: "Saisir une description… (facultatif)", maxlength: 140 %>
+  </div>
+  <div class="form-card <%= 'has-error' if operation.errors[:occurred_on].any? %>">
+    <%= f.label :occurred_on, "Date" %>
+    <%= f.date_field :occurred_on, class: "input", max: Date.current, required: true %>
+  </div>
+  <%= field_error(operation, :occurred_on) %>
+  <div class="form-card">
+    <%= f.label :wallet_id, "Moyen de paiement" %>
+    <%= f.select :wallet_id, @wallets.map { |w| [w.label, w.id] }, { include_blank: "Non précisé" }, class: "input" %>
+  </div>
+
+  <%= f.submit(operation.new_record? ? "Enregistrer l'opération" : "Enregistrer les modifications", class: "btn", style: "margin-top:16px") %>
+<% end %>

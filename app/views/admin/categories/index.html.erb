@@ -1,0 +1,13 @@
+<% content_for :title, "Administration — catégories par défaut" %>
+<p class="hint" style="margin:0 0 12px">Cette liste est copiée dans le compte de chaque nouvel inscrit (EF5). Les comptes existants ne sont pas modifiés.</p>
+<% [["Dépenses", @categories.select(&:expense?)], ["Revenus", @categories.select(&:income?)]].each do |title, list| %>
+  <div class="section-title" style="margin-top:14px"><h2><%= title %></h2></div>
+  <div class="menu">
+    <% list.each do |c| %>
+      <%= link_to edit_admin_category_path(c) do %><span><%= c.icon %></span><span><%= c.name %></span><span class="chev">›</span><% end %>
+    <% end %>
+    <% if list.empty? %><p class="empty">Aucune (la liste intégrée sera utilisée).</p><% end %>
+  </div>
+<% end %>
+<div class="section-title"><h2>Ajouter</h2></div>
+<section class="card"><%= render "admin/categories/form", category: @category %></section>

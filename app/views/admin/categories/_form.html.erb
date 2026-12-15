@@ -1,0 +1,10 @@
+<%= form_with model: [:admin, category] do |f| %>
+  <%= render "shared/errors", record: category %>
+  <div class="field"><%= f.label :name, "Nom" %><%= f.text_field :name, class: field_class(category, :name), required: true %><%= field_error(category, :name) %></div>
+  <div class="trio">
+    <div class="field"><%= f.label :kind, "Type" %><%= f.select :kind, Category::KINDS.invert, {}, class: "input" %></div>
+    <div class="field"><%= f.label :icon, "Icône" %><%= f.select :icon, (Category::ICONS | [category.icon].compact), {}, class: "input" %></div>
+    <div class="field"><%= f.label :position, "Ordre" %><%= f.number_field :position, class: "input" %></div>
+  </div>
+  <%= f.submit "Enregistrer", class: "btn" %>
+<% end %>

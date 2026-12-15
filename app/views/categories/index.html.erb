@@ -1,0 +1,32 @@
+<% content_for :title, "Catégories" %>
+<%= page_header "Mes catégories", back: profile_path %>
+
+<% [["Dépenses", @expense], ["Revenus (sources)", @income]].each do |title, list| %>
+  <div class="section-title"><h2><%= title %></h2></div>
+  <div class="menu">
+    <% list.each do |c| %>
+      <%= link_to edit_category_path(c) do %>
+        <span class="tx-icon" style="width:36px;height:36px;font-size:17px"><%= c.icon %></span>
+        <span><%= c.name %></span>
+        <span class="chev"><%= pluralize(@counts.fetch(c.id, 0), "opération") %> ›</span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<div class="section-title"><h2>Nouvelle catégorie</h2></div>
+<section class="card">
+  <%= form_with model: @category do |f| %>
+    <%= render "shared/errors", record: @category %>
+    <div class="field">
+      <%= f.label :name, "Nom" %>
+      <%= f.text_field :name, class: field_class(@category, :name), required: true, placeholder: "Ex. Tontine, Crédit téléphone" %>
+      <%= field_error(@category, :name) %>
+    </div>
+    <div class="duo" style="margin-top:0">
+      <div class="field"><%= f.label :kind, "Type" %><%= f.select :kind, Category::KINDS.invert, {}, class: "input" %></div>
+      <div class="field"><%= f.label :icon, "Icône" %><%= f.select :icon, Category::ICONS, {}, class: "input", style: "font-size:20px" %></div>
+    </div>
+    <%= f.submit "Créer la catégorie", class: "btn" %>
+  <% end %>
+</section>

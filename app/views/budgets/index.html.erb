@@ -1,0 +1,67 @@
+<% content_for :title, "Mon budget" %>
+<%= page_header "Mon budget" do %>
+  <%= link_to "🎯", savings_goals_path, class: "icon-btn dark", aria: { label: "Objectifs d'épargne" }, title: "Épargne" %>
+<% end %>
+
+<div class="month-nav">
+  <%= link_to "‹", budgets_path(month: (@month << 1).strftime("%Y-%m")), aria: { label: "Mois précédent" } %>
+  <span><%= l(@month, format: :month) %></span>
+  <%= link_to "›", budgets_path(month: (@month >> 1).strftime("%Y-%m")), aria: { label: "Mois suivant" } %>
+</div>
+
+<% overall = @total_limit.zero? ? 0 : (@total_spent * 100.0 / @total_limit).round %>
+<section class="budget-hero">
+  <small style="margin-top:0">Budget mensuel (somme des plafonds)</small>
+  <strong><%= fcfa(@total_limit) %></strong>
+  <small>Montant dépensé (catégories budgétées)</small>
+  <strong><%= fcfa(@total_spent) %></strong>
+  <small>Reste disponible</small>
+  <strong style="<%= 'color:#ffb3ae' if @total_spent > @total_limit %>"><%= fcfa(@total_limit - @total_spent) %></strong>
+  <div class="bar <%= progress_class(overall) %>"><span style="width:<%= [overall, 100].min %>%"></span></div>
+  <small>Toutes dépenses du mois : <%= fcfa(@month_expense) %></small>
+</section>
+
+<div class="section-title"><h2>Mes budgets par catégorie</h2></div>
+<% if @lines.any? %>
+  <div class="budget-grid">
+    <% @lines.each do |line| %>
+      <% b = line[:budget] %>
+      <%= link_to edit_budget_path(b), class: "budget-card" do %>
+        <div class="head">
+          <span class="tx-icon"><%= b.category.icon %></span>
+          <div style="min-width:0"><strong><%= b.category.name %></strong><small><%= number_with_delimiter(line[:spent], delimiter: " ") %> / <%= fcfa(b.limit_amount) %></small></div>
+        </div>
+        <div class="bar <%= progress_class(line[:percent]) %>"><span style="width:<%= [line[:percent], 100].min %>%"></span></div>
+        <span class="badge <%= progress_class(line[:percent]) == 'ok' ? '' : progress_class(line[:percent]) %>" style="margin-top:6px"><%= line[:percent] %> %</span>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card empty"><span class="big">👛</span>Aucun budget. Fixez un plafond mensuel par catégorie : vous serez alerté à 80 % puis à 100 %.</div>
+<% end %>
+
+<%= link_to "+ Créer un budget", new_budget_path, class: "btn", style: "margin-top:16px" %>
+
+<% over = @lines.select { |l| l[:percent] >= 100 } %>
+<% warn = @lines.select { |l| l[:percent] >= 80 && l[:percent] < 100 } %>
+<div class="tip">
+  <% if @lines.empty? %>💡 Astuce : commencez par les postes qui coûtent le plus (alimentation, transport).
+  <% elsif over.any? %>⚠️ Budget dépassé : <%= over.map { |l| l[:budget].category.name }.to_sentence(last_word_connector: " et ") %>.
+  <% elsif warn.any? %>🟠 Attention, plus de 80 % atteints : <%= warn.map { |l| l[:budget].category.name }.to_sentence(last_word_connector: " et ") %>.
+  <% else %>👍 Vous maîtrisez bien votre budget ce mois-ci !<% end %>
+</div>
+
+<div class="section-title"><h2>Objectifs d'épargne</h2><%= link_to "Tout voir", savings_goals_path %></div>
+<% if @goals.any? %>
+  <div class="stack">
+    <% @goals.each do |g| %>
+      <%= link_to savings_goals_path, class: "card", style: "display:block" do %>
+        <div style="display:flex;justify-content:space-between"><strong>🎯 <%= g.name %></strong><span class="badge"><%= g.percent %> %</span></div>
+        <div class="bar"><span style="width:<%= g.percent %>%"></span></div>
+        <small style="color:var(--muted)"><%= fcfa(g.saved_amount) %> / <%= fcfa(g.target_amount) %></small>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <%= link_to "🎯 Définir un objectif d'épargne", new_savings_goal_path, class: "btn light" %>
+<% end %>

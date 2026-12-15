@@ -1,0 +1,11 @@
+<% content_for :title, "Modifier le profil" %>
+<%= page_header "Modifier le profil", back: profile_path %>
+<section class="card">
+  <%= form_with model: @user, url: profile_path, method: :patch do |f| %>
+    <%= render "shared/errors", record: @user %>
+    <div class="field"><%= f.label :name, "Nom complet" %><%= f.text_field :name, class: field_class(@user, :name), required: true %><%= field_error(@user, :name) %></div>
+    <div class="field"><%= f.label :email, "Email" %><%= f.email_field :email, class: field_class(@user, :email) %><%= field_error(@user, :email) %></div>
+    <div class="field"><%= f.label :phone, "Téléphone" %><%= f.telephone_field :phone, class: field_class(@user, :phone) %><%= field_error(@user, :phone) %></div>
+    <%= f.submit "Enregistrer", class: "btn" %>
+  <% end %>
+</section>

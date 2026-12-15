@@ -1,0 +1,9 @@
+<div class="brand">
+  <%= logo_mark(size: 84) %>
+  <h1>MonBudget</h1>
+  <p>Votre gestionnaire personnel.</p>
+</div>
+<div class="segmented" role="tablist">
+  <%= link_to "Connexion", login_path, class: ("active" if active == :login), role: "tab" %>
+  <%= link_to "Inscription", signup_path, class: ("active" if active == :signup), role: "tab" %>
+</div>

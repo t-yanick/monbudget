@@ -1,0 +1,29 @@
+<% content_for :title, "Épargne" %>
+<%= page_header "Mon épargne", back: budgets_path %>
+
+<% if @goals.any? %>
+  <div class="stack">
+    <% @goals.each do |g| %>
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+          <strong style="font-size:17px">🎯 <%= g.name %></strong>
+          <%= link_to "Modifier", edit_savings_goal_path(g), class: "badge muted" %>
+        </div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px"><%= fcfa(g.saved_amount) %> <small style="font-size:14px;color:var(--muted);font-weight:500">sur <%= fcfa(g.target_amount) %></small></div>
+        <div class="bar"><span style="width:<%= g.percent %>%"></span></div>
+        <p class="hint" style="margin-left:0">
+          <% if g.reached? %>🎉 Objectif atteint !
+          <% else %><%= g.percent %> % · reste <%= fcfa(g.remaining) %><% if g.target_date %> d'ici le <%= l(g.target_date, format: :long) %><% if g.monthly_needed %> · soit <%= fcfa(g.monthly_needed) %> / mois<% end %><% end %><% end %>
+        </p>
+        <%= form_with url: contribute_savings_goal_path(g), method: :patch, class: "inline-form", style: "margin-top:10px" do |f| %>
+          <%= f.label :amount, "Montant à ajouter", class: "sr-only", for: "amount_#{g.id}" %>
+          <%= f.text_field :amount, id: "amount_#{g.id}", class: "input", inputmode: "numeric", placeholder: "Ajouter un montant", data: { money: true } %>
+          <%= f.submit "+ Épargner", class: "btn small mint" %>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card empty"><span class="big">🎯</span>Fixez-vous un objectif chiffré (ex. 100 000 FCFA d'ici juin) et suivez votre progression.</div>
+<% end %>
+<%= link_to "+ Nouvel objectif", new_savings_goal_path, class: "btn", style: "margin-top:16px" %>

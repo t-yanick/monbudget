@@ -1,0 +1,28 @@
+<% content_for :title, "Détails de l'opération" %>
+<%= page_header "Détails de l'opération", back: operations_path %>
+
+<section class="card detail-head">
+  <div class="tx-icon big" style="<%= 'background:var(--red-bg)' if @operation.expense? %>"><%= @operation.category&.icon %></div>
+  <div class="kind"><%= @operation.kind_label %></div>
+  <div class="value <%= amount_class(@operation.signed_amount) %>"><%= fcfa(@operation.signed_amount, sign: true) %></div>
+  <div class="kind">Enregistrée</div>
+</section>
+
+<h2 style="text-align:center;font-size:17px;margin:20px 0 10px">Informations de l'opération</h2>
+<section class="card info-list">
+  <div class="info-row"><span>Intitulé</span><span><%= @operation.title %></span></div>
+  <div class="info-row"><span>Catégorie</span><span><%= @operation.category&.icon %> <%= @operation.category&.name %></span></div>
+  <div class="info-row"><span>Date</span><span><%= l(@operation.occurred_on, format: :long) %></span></div>
+  <div class="info-row"><span>Heure de saisie</span><span><%= l(@operation.created_at, format: :hour) %></span></div>
+  <div class="info-row"><span>Paiement</span><span><%= @operation.wallet&.label || "Non précisé" %></span></div>
+  <div class="info-row"><span>Description</span><span><%= @operation.note.presence || "—" %></span></div>
+  <% if @operation.recurring_operation %>
+    <div class="info-row"><span>Origine</span><span>🔁 <%= link_to "Opération récurrente", recurring_operations_path %></span></div>
+  <% end %>
+</section>
+
+<div style="margin-top:22px">
+  <%= link_to "Modifier", edit_operation_path(@operation), class: "btn" %>
+  <%= button_to "Supprimer", operation_path(@operation), method: :delete, class: "btn outline-danger",
+                form: { data: { confirm: "Supprimer cette opération de #{fcfa(@operation.amount)} ? Cette action est définitive." }, style: "margin-top:10px" } %>
+</div>
